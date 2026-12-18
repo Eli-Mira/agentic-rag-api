@@ -2,7 +2,7 @@
 
 An evaluated retrieval-augmented generation service that decides whether it can answer before it answers: hybrid search, an LLM relevance grader, web fallback and explicit refusal.
 
-[![CI](https://img.shields.io/badge/CI-lint%20%2B%20test-informational)](.github/workflows/ci.yml)
+[![CI](https://github.com/Eli-Mira/agentic-rag-api/actions/workflows/ci.yml/badge.svg)](https://github.com/Eli-Mira/agentic-rag-api/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 

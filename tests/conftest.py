@@ -68,9 +68,17 @@ class FakeGenerator(Generator):
         self.confidence = confidence
         self.cite_all = cite_all
         self.calls: list[tuple[str, list[ScoredChunk]]] = []
+        self.retrieved_calls: list[list[ScoredChunk] | None] = []
 
-    def generate(self, question: str, chunks: Sequence[ScoredChunk]) -> GeneratedAnswer:
+    def generate(
+        self,
+        question: str,
+        chunks: Sequence[ScoredChunk],
+        *,
+        retrieved: Sequence[ScoredChunk] | None = None,
+    ) -> GeneratedAnswer:
         self.calls.append((question, list(chunks)))
+        self.retrieved_calls.append(None if retrieved is None else list(retrieved))
         cited = list(chunks) if self.cite_all else list(chunks)[:1]
         return GeneratedAnswer(
             answer=f"Answer to: {question}",

@@ -46,7 +46,7 @@ From the repository root:
 make install     # creates .venv and installs the package with dev extras
 make test        # offline: no Docker, no network, no API keys
 make lint
-make run         # http://127.0.0.1:8000
+make run         # serves on 0.0.0.0:8000; open http://127.0.0.1:8000
 ```
 
 Docker (pgvector Postgres + the API):
@@ -121,9 +121,9 @@ Typed errors always use the same envelope and never include stack traces:
 
 | Status | Code | Cause |
 |--------|------|-------|
-| 422 | (FastAPI validation) | bad request body: blank question, unknown field, empty chunks |
+| 422 | `validation_error` | bad request body: blank question, unknown field, empty chunks |
 | 502 | `llm_error`, `llm_invalid_output`, `citation_validation_failed` | model call failed or returned unvalidated output |
-| 503 | `retrieval_unavailable`, `embedding_unavailable`, `web_search_unavailable` | dependency unreachable |
+| 503 | `retrieval_unavailable`, `embedding_unavailable`, `web_search_unavailable`, `service_unavailable` | dependency unreachable, or the app is not ready |
 | 504 | `llm_timeout` | model did not answer within `LLM_TIMEOUT_SECONDS` |
 
 ## Design decisions and trade-offs
@@ -140,20 +140,9 @@ Typed errors always use the same envelope and never include stack traces:
 
 **Content-hash identity.** Deduplication is by SHA-256 of chunk text. Identical chunks from different sources collapse into one row, and an edited chunk gets a new hash, so the old version stays until deleted. That is the price of making ingestion idempotent without a document lifecycle.
 
-### Limitations
+## Evaluation / benchmarks
 
-- No real-model evaluation numbers are claimed: the stub table below validates the harness, not model quality. `--mode real` exists but was not run here (no API key).
-- The 400-800 ms grader overhead is a design estimate, not a measurement.
-- No authentication or rate limiting on the API; deploy it behind a gateway.
-- No document update or delete endpoint: stale chunks must be removed in SQL.
-- `GET /healthz` is liveness only; it does not check Postgres.
-- The in-memory repository resets on restart and is per-process.
-- The web adapter is generic (`WEB_SEARCH_URL`); no vendor integration ships.
-- SQL repository paths are exercised only by the integration test, which needs Postgres with pgvector.
-
-## Evaluation
-
-Command (deterministic stub, no network, writes the committed baseline):
+Command (deterministic stub metrics, no network, writes the committed baseline):
 
 ```bash
 python -m evals.run_eval --mode stub --output results/stub-baseline.json
@@ -166,11 +155,24 @@ Environment for the numbers below: WSL2, Python 3.13.5, stub LLM + deterministic
 | Route accuracy | 1.0000 |
 | Citation precision | 1.0000 |
 | Refusal accuracy | 1.0000 |
-| p95 latency | 8.0 ms |
-| Mean latency | 6.02 ms |
+| p95 latency | 1.0 ms (synthetic clock) |
+| Mean latency | 1.0 ms (synthetic clock) |
 | Cost per 1,000 queries | $0.00 |
 
-**These are stub-mode numbers.** The stub is a lexical heuristic and the dataset is curated, so near-perfect routing is a check that the graph, metrics and labels agree, not evidence about a real model. The p95 figure is graph overhead with no model calls. Cost is exactly zero because no paid API is called. With real credentials, `python -m evals.run_eval --mode real` measures the same metrics against the configured endpoint; fill in `LLM_INPUT_PRICE_PER_1M` and `LLM_OUTPUT_PRICE_PER_1M` to get a cost figure, otherwise the report says cost is unknown instead of inventing one.
+**These are stub-mode numbers.** The stub is a lexical heuristic and the dataset is curated, so near-perfect routing is a check that the graph, metrics and labels agree, not evidence about a real model. In stub mode latency comes from a fixed synthetic clock (1 ms per query, injected into `RagService`), so the report is reproducible but the figure is a placeholder, not a measurement; `--mode real` uses the wall clock. Cost is exactly zero because no paid API is called. With real credentials, `python -m evals.run_eval --mode real` measures the same metrics against the configured endpoint; fill in `LLM_INPUT_PRICE_PER_1M` and `LLM_OUTPUT_PRICE_PER_1M` to get a cost figure, otherwise the report says cost is unknown instead of inventing one.
+
+Every metric in the committed `results/stub-baseline.json` reproduces exactly from a fresh stub run, and a test keeps the table above in sync with that file. `refusal_accuracy` scores only the refuse-vs-answer decision (a `web_fallback` answer to a `local` case counts as correct there); `route_accuracy` is the metric that scores the exact route. `expected_sources` in the dataset names the intended answer source(s) for a case, not every document that shares vocabulary with the question.
+
+### Limitations
+
+- No real-model evaluation numbers are claimed: the stub table above validates the harness, not model quality. `--mode real` exists but was not run here (no API key).
+- The 400-800 ms grader overhead is a design estimate, not a measurement.
+- No authentication or rate limiting on the API; deploy it behind a gateway.
+- No document update or delete endpoint: stale chunks must be removed in SQL.
+- `GET /healthz` is liveness only; it does not check Postgres.
+- The in-memory repository resets on restart and is per-process.
+- The web adapter is generic (`WEB_SEARCH_URL`); no vendor integration ships.
+- SQL repository paths are exercised only by the integration test, which needs Postgres with pgvector.
 
 ## Failure modes
 
@@ -191,7 +193,7 @@ make test     # pytest with coverage
 make lint     # ruff check + format check
 ```
 
-104 tests pass offline; the Postgres integration test is skipped unless `DATABASE_URL` is set (CI runs it against a `pgvector/pgvector:pg16` service container). Coverage is 92% overall with every domain module at 100%; the uncovered code is mostly SQL execution paths that only run against a live database.
+118 tests pass offline; the Postgres integration test is skipped unless `DATABASE_URL` is set (CI runs it against a `pgvector/pgvector:pg16` service container). Coverage is 92% overall with every domain module at 100%; the uncovered code is mostly SQL execution paths that only run against a live database.
 
 What is covered: all three graph routes and the threshold boundary, web-search failure handling, citation rejection, grader/output validation, idempotent ingestion, API contract and error mapping, eval metric math on a tiny fixture, dataset integrity, and the full offline wiring through `TestClient`.
 

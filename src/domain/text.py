@@ -106,12 +106,18 @@ def overlap_score(query: str, document: str) -> float:
 
 
 def truncate(text: str, limit: int) -> str:
-    """Truncate on a word boundary where possible."""
+    """Collapse whitespace and cut to at most ``limit`` characters, word-aware.
+
+    The ellipsis counts toward the limit, so the result is never longer than
+    ``limit``; a limit of 3 or less has no room for it and returns a hard cut.
+    """
     collapsed = " ".join(text.split())
     if len(collapsed) <= limit:
         return collapsed
-    cut = collapsed[:limit].rsplit(" ", 1)[0]
-    return f"{cut or collapsed[:limit]}..."
+    if limit <= 3:
+        return collapsed[:limit]
+    cut = collapsed[: limit - 3].rsplit(" ", 1)[0] or collapsed[: limit - 3]
+    return f"{cut}..."
 
 
 def cosine_similarity(a: list[float], b: list[float]) -> float:

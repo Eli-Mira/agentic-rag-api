@@ -54,6 +54,10 @@ class HttpWebSearch:
     Expects a JSON endpoint at ``WEB_SEARCH_URL`` that accepts ``?q=<query>``
     and returns ``{"results": [{"title", "url", "content"}]}``. No vendor is
     hardcoded; point it at whatever search proxy you run.
+
+    Results are scored 1.0: the upstream engine already ranked them and the
+    fallback node does not threshold web results. ``StubWebSearch`` computes
+    lexical overlap instead because it filters on that score.
     """
 
     def __init__(

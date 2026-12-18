@@ -103,7 +103,11 @@ def _fallback_node(deps: GraphDeps):
 
 def _generate_node(deps: GraphDeps):
     def node(state: RagState) -> dict[str, Any]:
-        result = deps.generator.generate(state["question"], state.get("selected_chunks", []))
+        selected = state.get("selected_chunks", [])
+        retrieved = selected
+        if state.get("route") == "local":
+            retrieved = state.get("local_chunks", selected)
+        result = deps.generator.generate(state["question"], selected, retrieved=retrieved)
         return {
             "answer": result.answer,
             "citations": result.citations,

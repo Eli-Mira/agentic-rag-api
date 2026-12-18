@@ -16,10 +16,12 @@ Usage
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import platform
 import sys
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -60,6 +62,21 @@ Mode = Literal["stub", "real"]
 CaseKind = Literal["local", "web_fallback", "unanswerable"]
 
 _ROOT = Path(__file__).resolve().parents[1]
+_STUB_STEP_SECONDS = 0.001
+
+
+def _stub_clock() -> Callable[[], float]:
+    """Synthetic clock for stub mode: one fixed millisecond per reading.
+
+    Stub latency is pure Python overhead with no model calls, so wall-clock
+    readings vary run to run and can never be reproduced from a committed
+    baseline. A fixed step keeps the report deterministic; the value is a
+    placeholder, not a measurement (``--mode real`` uses the wall clock).
+    """
+    ticks = itertools.count()
+    return lambda: next(ticks) * _STUB_STEP_SECONDS
+
+
 _DEFAULT_DATASET = _ROOT / "evals" / "dataset.jsonl"
 _DEFAULT_CORPUS = _ROOT / "evals" / "corpus.jsonl"
 _DEFAULT_WEB_INDEX = _ROOT / "evals" / "web_index.jsonl"
@@ -176,7 +193,8 @@ def build_service(
             relevance_threshold=settings.relevance_threshold,
         )
     )
-    return RagService(graph), llm
+    clock = _stub_clock() if mode == "stub" else time.perf_counter
+    return RagService(graph, clock=clock), llm
 
 
 def run_cases(service: RagService, llm: LLMClient, cases: list[EvalCase]) -> list[CaseResult]:
@@ -245,6 +263,12 @@ def summarize(results: list[CaseResult], mode: Mode, settings: Settings) -> dict
             "cost_per_1000_queries_usd": None if cost is None else round(cost, 6),
         },
         "cost_note": cost_note,
+        "latency_note": (
+            "stub mode uses a fixed synthetic clock (1 ms per query); "
+            "latency is a placeholder, not a measurement"
+            if mode == "stub"
+            else "wall-clock time around the graph invocation"
+        ),
         "failures": [
             {
                 "id": result.case_id,

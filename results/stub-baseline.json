@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T06:06:14+00:00",
+  "generated_at": "2026-12-18T18:28:32+00:00",
   "python": "3.13.5",
   "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
   "dataset": "evals/dataset.jsonl",
@@ -10,10 +10,11 @@
     "citation_precision": 1.0,
     "refusal_accuracy": 1.0,
     "route_accuracy": 1.0,
-    "p95_latency_ms": 8.0,
-    "mean_latency_ms": 6.02,
+    "p95_latency_ms": 1.0,
+    "mean_latency_ms": 1.0,
     "cost_per_1000_queries_usd": 0.0
   },
   "cost_note": "stub mode makes no paid API calls, so cost is exactly $0",
+  "latency_note": "stub mode uses a fixed synthetic clock (1 ms per query); latency is a placeholder, not a measurement",
   "failures": []
 }

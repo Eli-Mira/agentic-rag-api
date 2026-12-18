@@ -63,10 +63,7 @@ def test_out_of_range_relevance_is_rejected() -> None:
         RelevanceGrader(llm).grade("q", [make_chunk("c1")])
 
 
-def test_missing_grade_defaults_to_zero() -> None:
+def test_missing_grade_for_a_retrieved_chunk_is_rejected() -> None:
     llm = ScriptedLLM('{"grades": [{"chunk_id": "c1", "relevance": 0.8}]}')
-    graded = RelevanceGrader(llm).grade("q", [make_chunk("c1"), make_chunk("c2")])
-    by_id = {item.chunk.chunk_id: item for item in graded}
-    assert by_id["c1"].relevance == pytest.approx(0.8)
-    assert by_id["c2"].relevance == 0.0
-    assert by_id["c2"].reason == "not graded"
+    with pytest.raises(LLMOutputError):
+        RelevanceGrader(llm).grade("q", [make_chunk("c1"), make_chunk("c2")])

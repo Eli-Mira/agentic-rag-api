@@ -23,7 +23,13 @@ class AnswerGenerator:
     def __init__(self, llm: LLMClient) -> None:
         self._llm = llm
 
-    def generate(self, question: str, chunks: Sequence[ScoredChunk]) -> GeneratedAnswer:
+    def generate(
+        self,
+        question: str,
+        chunks: Sequence[ScoredChunk],
+        *,
+        retrieved: Sequence[ScoredChunk] | None = None,
+    ) -> GeneratedAnswer:
         if not chunks:
             raise ValueError("cannot generate an answer without source chunks")
 
@@ -35,7 +41,7 @@ class AnswerGenerator:
         except (ValueError, ValidationError) as exc:
             raise LLMOutputError("answerer returned invalid structured output") from exc
 
-        by_id = {chunk.chunk_id: chunk for chunk in chunks}
+        by_id = {chunk.chunk_id: chunk for chunk in (chunks if retrieved is None else retrieved)}
         unknown = sorted(set(parsed.citations) - by_id.keys())
         if unknown:
             raise CitationValidationError("answer cited a chunk id that was not retrieved")

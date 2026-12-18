@@ -41,12 +41,16 @@ class RelevanceGrader:
                 raise LLMOutputError("grader returned duplicate grades for one chunk")
             seen.add(item.chunk_id)
 
+        missing = known - seen
+        if missing:
+            raise LLMOutputError("grader did not grade every retrieved chunk")
+
         by_id = {item.chunk_id: item for item in parsed.grades}
         return [
             GradedChunk(
                 chunk=chunk,
-                relevance=by_id[chunk.chunk_id].relevance if chunk.chunk_id in by_id else 0.0,
-                reason=by_id[chunk.chunk_id].reason if chunk.chunk_id in by_id else "not graded",
+                relevance=by_id[chunk.chunk_id].relevance,
+                reason=by_id[chunk.chunk_id].reason,
             )
             for chunk in chunks
         ]

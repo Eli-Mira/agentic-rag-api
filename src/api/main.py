@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from api.routes import router
@@ -19,6 +20,7 @@ from domain.errors import (
     LLMOutputError,
     LLMTimeoutError,
     RetrievalError,
+    ServiceUnavailableError,
     WebSearchError,
 )
 from domain.generation import AnswerGenerator
@@ -129,6 +131,20 @@ def _error_response(status_code: int, code: str, message: str) -> JSONResponse:
 
 
 def _register_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(RequestValidationError)
+    async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+        details = "; ".join(
+            f"{'.'.join(str(part) for part in error['loc'])}: {error['msg']}"
+            for error in exc.errors()
+        )
+        return _error_response(
+            422, "validation_error", details or "The request body failed validation."
+        )
+
+    @app.exception_handler(ServiceUnavailableError)
+    async def _service_unavailable(request: Request, exc: ServiceUnavailableError) -> JSONResponse:
+        return _error_response(503, "service_unavailable", "The service is not ready.")
+
     @app.exception_handler(RetrievalError)
     async def _retrieval_unavailable(request: Request, exc: RetrievalError) -> JSONResponse:
         return _error_response(503, "retrieval_unavailable", "The document store is unavailable.")

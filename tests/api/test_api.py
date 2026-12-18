@@ -16,6 +16,7 @@ from domain.errors import (
 )
 from domain.ingestion import IngestionService
 from domain.service import RagService
+from infra.config import Settings
 from infra.embeddings import DeterministicEmbeddingClient
 from infra.repository import InMemoryRepository
 
@@ -68,14 +69,27 @@ def test_query_response_matches_the_contract() -> None:
     assert set(body["citations"][0]) == {"chunk_id", "source", "snippet"}
 
 
+def test_missing_service_returns_the_typed_503_envelope() -> None:
+    client = TestClient(create_app(Settings(_env_file=None)))  # no lifespan: nothing is wired
+    query = client.post("/v1/query", json={"question": "q"})
+    ingest = client.post("/v1/documents", json={"source": "s", "chunks": ["c"]})
+
+    for response in (query, ingest):
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "service_unavailable"
+        assert set(response.json()["error"]) == {"code", "message"}
+
+
 def test_query_rejects_blank_and_extra_fields() -> None:
     with make_client(CannedGraph()) as client:
         blank = client.post("/v1/query", json={"question": "   "})
         extra = client.post("/v1/query", json={"question": "q", "model": "gpt"})
         missing = client.post("/v1/query", json={})
-    assert blank.status_code == 422
-    assert extra.status_code == 422
-    assert missing.status_code == 422
+    for response in (blank, extra, missing):
+        assert response.status_code == 422
+        body = response.json()
+        assert body["error"]["code"] == "validation_error"
+        assert set(body["error"]) == {"code", "message"}
 
 
 @pytest.mark.parametrize(
@@ -112,5 +126,6 @@ def test_ingest_is_idempotent_and_validated() -> None:
     assert first.json() == {"inserted": 2, "duplicates": 0}
     assert second.status_code == 201
     assert second.json() == {"inserted": 0, "duplicates": 2}
-    assert blank_chunk.status_code == 422
-    assert no_chunks.status_code == 422
+    for response in (blank_chunk, no_chunks):
+        assert response.status_code == 422
+        assert response.json()["error"]["code"] == "validation_error"

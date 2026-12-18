@@ -3,7 +3,9 @@ from __future__ import annotations
 import pytest
 
 from domain.errors import WebSearchError
+from domain.generation import AnswerGenerator
 from domain.graph import REFUSAL_ANSWER, GraphDeps, build_rag_graph
+from infra.llm import Completion
 from tests.conftest import (
     FakeGenerator,
     FakeGrader,
@@ -86,6 +88,33 @@ def test_web_search_error_becomes_refusal_not_crash() -> None:
     assert state["route"] == "refused"
     assert state["notes"] == ["web search failed; refusing instead of guessing"]
     assert generator.calls == []
+
+
+class ScriptedLLM:
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def complete(self, *, system: str, user: str) -> Completion:
+        return Completion(text=self.text)
+
+
+def test_citation_of_retrieved_but_unselected_chunk_is_allowed() -> None:
+    chunks = [make_chunk("low"), make_chunk("high")]
+    llm = ScriptedLLM('{"answer": "a", "citations": ["low"], "confidence": 0.5}')
+    graph = build_rag_graph(
+        GraphDeps(
+            retriever=FakeRetriever(chunks),
+            grader=FakeGrader(by_id={"low": 0.2, "high": 0.8}),
+            web_searcher=FakeWebSearch(),
+            generator=AnswerGenerator(llm),
+            relevance_threshold=0.5,
+        )
+    )
+
+    state = graph.invoke({"question": "q"})
+
+    assert state["route"] == "local"
+    assert [citation.chunk_id for citation in state["citations"]] == ["low"]
 
 
 def test_threshold_is_inclusive_at_the_boundary() -> None:

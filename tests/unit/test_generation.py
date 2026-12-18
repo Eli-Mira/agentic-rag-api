@@ -38,6 +38,23 @@ def test_citation_of_unretrieved_chunk_is_rejected() -> None:
         AnswerGenerator(llm).generate("q", [make_chunk("c1")])
 
 
+def test_citation_of_retrieved_but_unselected_chunk_is_accepted() -> None:
+    llm = ScriptedLLM('{"answer": "a", "citations": ["c2"], "confidence": 0.5}')
+    generated = AnswerGenerator(llm).generate(
+        "q",
+        [make_chunk("c1")],
+        retrieved=[make_chunk("c1"), make_chunk("c2", source="docs/c2.md")],
+    )
+    assert [citation.chunk_id for citation in generated.citations] == ["c2"]
+    assert generated.citations[0].source == "docs/c2.md"
+
+
+def test_citation_outside_the_retrieved_set_is_still_rejected() -> None:
+    llm = ScriptedLLM('{"answer": "a", "citations": ["ghost"], "confidence": 0.5}')
+    with pytest.raises(CitationValidationError):
+        AnswerGenerator(llm).generate("q", [make_chunk("c1")], retrieved=[make_chunk("c1")])
+
+
 def test_malformed_output_is_rejected() -> None:
     with pytest.raises(LLMOutputError):
         AnswerGenerator(ScriptedLLM("no json here")).generate("q", [make_chunk("c1")])

@@ -62,6 +62,15 @@ def test_refusal_accuracy() -> None:
     assert refusal_accuracy(outcomes) == 0.5
 
 
+def test_refusal_accuracy_ignores_which_answer_route_was_taken() -> None:
+    # Documented semantics: refusal accuracy is refuse-vs-answer only;
+    # choosing web_fallback where local was expected is a routing miss, not a
+    # refusal miss. Route accuracy is the metric that catches it.
+    outcomes = [Outcome("web_fallback", "local", ["a"], ["a"])]
+    assert refusal_accuracy(outcomes) == 1.0
+    assert route_accuracy(outcomes) == 0.0
+
+
 def test_route_accuracy() -> None:
     outcomes = [
         Outcome("local", "local", ["a"], ["a"]),

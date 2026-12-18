@@ -12,6 +12,10 @@ class RagError(Exception):
     """Base class for all application errors."""
 
 
+class ServiceUnavailableError(RagError):
+    """The application is not ready to serve requests yet."""
+
+
 class RetrievalError(RagError):
     """The document store could not be reached or queried."""
 

@@ -37,4 +37,19 @@ def test_cosine_similarity_orthogonal_and_zero_vectors() -> None:
 
 def test_truncate_keeps_short_text_and_cuts_long_text() -> None:
     assert truncate("short", 10) == "short"
-    assert truncate("one two three four", 9) == "one two..."
+    assert truncate("one two three four", 9) == "one..."
+
+
+@pytest.mark.parametrize(
+    ("text", "limit"),
+    [
+        ("a b c d e f g", 7),
+        ("x y", 1),
+        ("one two three four", 9),
+        ("abcdefghij", 4),
+        ("single-long-token", 5),
+        ("collapsed   whitespace   here", 12),
+    ],
+)
+def test_truncate_never_exceeds_the_limit(text: str, limit: int) -> None:
+    assert len(truncate(text, limit)) <= limit

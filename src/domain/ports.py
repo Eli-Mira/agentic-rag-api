@@ -32,6 +32,16 @@ class WebSearcher(Protocol):
 
 
 class Generator(Protocol):
-    def generate(self, question: str, chunks: Sequence[ScoredChunk]) -> GeneratedAnswer:
-        """Produce an answer whose citations are a subset of ``chunks``."""
+    def generate(
+        self,
+        question: str,
+        chunks: Sequence[ScoredChunk],
+        *,
+        retrieved: Sequence[ScoredChunk] | None = None,
+    ) -> GeneratedAnswer:
+        """Produce an answer whose citations are a subset of the retrieved set.
+
+        ``chunks`` is what the prompt shows; ``retrieved`` (when given) is the
+        full set a citation may legitimately refer to. It defaults to ``chunks``.
+        """
         ...

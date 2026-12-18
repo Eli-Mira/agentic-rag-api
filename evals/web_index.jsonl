@@ -1,0 +1,10 @@
+{"source": "https://example.com/k8s/pod-disruption-budget", "content": "A Kubernetes PodDisruptionBudget limits voluntary evictions during node drains by requiring minAvailable pods or maxUnavailable."}
+{"source": "https://example.com/terraform/state-locking", "content": "Terraform state locking prevents concurrent applies from corrupting state; backends such as S3 use a lock object with DynamoDB."}
+{"source": "https://example.com/kafka/consumer-rebalancing", "content": "Kafka consumer group rebalancing pauses all consumers while partitions are reassigned; cooperative sticky assignors reduce the pause."}
+{"source": "https://example.com/http3/quic", "content": "HTTP/3 runs over QUIC instead of TCP, removing head-of-line blocking and combining transport and TLS handshakes."}
+{"source": "https://example.com/otel/collector", "content": "The OpenTelemetry Collector receives telemetry over OTLP, batches it in processors, and exports it to backends through exporters."}
+{"source": "https://example.com/react/server-components", "content": "React Server Components render on the server and stream serialized UI to the client, while client components hydrate and handle interactivity."}
+{"source": "https://example.com/rust/borrow-checker", "content": "Rust's borrow checker enforces at most one mutable reference or many shared references, with lifetimes preventing dangling borrows."}
+{"source": "https://example.com/postgres/autovacuum", "content": "PostgreSQL autovacuum reclaims dead tuples left by updates and deletes; thresholds scale with table size and are tuned by autovacuum_vacuum_cost_limit."}
+{"source": "https://example.com/dns/ttl", "content": "DNS TTL tells resolvers how long to cache a record; low TTL speeds failover but increases query load on authoritative servers."}
+{"source": "https://example.com/wasm/overview", "content": "WebAssembly is a portable bytecode executed in a sandbox; WASI provides system interfaces so modules can run outside the browser."}

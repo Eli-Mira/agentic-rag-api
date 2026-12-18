@@ -1,0 +1,50 @@
+{"id": "local-001", "question": "How does the token bucket rate limiter handle an API key that exceeds its request budget?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/rate-limiting.md"]}
+{"id": "local-002", "question": "How many pooled database connections are allowed and how long does checkout wait?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/connection-pooling.md"]}
+{"id": "local-003", "question": "How does exponential backoff schedule retries for failed ingestion jobs?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/retry-backoff.md"]}
+{"id": "local-004", "question": "What happens when a client repeats a request with the same Idempotency-Key?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/idempotency-keys.md"]}
+{"id": "local-005", "question": "How do JWT signing keys rotate and how is the right key selected?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/jwt-key-rotation.md"]}
+{"id": "local-006", "question": "How are database schema migrations rolled out with the expand-contract pattern?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/database-migrations.md"]}
+{"id": "local-007", "question": "How are embeddings indexed for cosine similarity search and what trades recall for latency?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/vector-indexing.md"]}
+{"id": "local-008", "question": "How does Reciprocal Rank Fusion combine keyword and vector rankings?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/reciprocal-rank-fusion.md"]}
+{"id": "local-009", "question": "What does the circuit breaker do after consecutive failures?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/circuit-breaker.md"]}
+{"id": "local-010", "question": "How are cached responses invalidated when an entity is written?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/cache-invalidation.md"]}
+{"id": "local-011", "question": "Which fields appear in structured JSON logs and what is never logged?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/structured-logging.md"]}
+{"id": "local-012", "question": "What does the server do with in-flight requests on SIGTERM before closing the database pool?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/graceful-shutdown.md"]}
+{"id": "local-013", "question": "How do queue consumers apply backpressure when the buffer is full?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/backpressure.md"]}
+{"id": "local-014", "question": "Where do messages go after failing processing attempts, and how are they replayed?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/dead-letter-queue.md"]}
+{"id": "local-015", "question": "How does a blue-green deploy switch traffic and roll back?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/blue-green-deploy.md"]}
+{"id": "local-016", "question": "How are feature flags rolled out per user and audited?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/feature-flags.md"]}
+{"id": "local-017", "question": "How does tracing propagation work and what does the sampler keep?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/distributed-tracing.md"]}
+{"id": "local-018", "question": "How does cursor pagination work for list endpoints and what is the page size cap?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/api-pagination.md"]}
+{"id": "local-019", "question": "How does optimistic locking reject a stale writer with a version column?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/optimistic-locking.md"]}
+{"id": "local-020", "question": "How are reads routed between replicas and the primary when freshness is required?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/read-replicas.md"]}
+{"id": "local-021", "question": "How are tenants sharded and how does resharding move them?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/sharding.md"]}
+{"id": "local-022", "question": "How are webhook payloads signed and why must receivers reject old signatures?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/webhook-signatures.md"]}
+{"id": "local-023", "question": "How does the OAuth device flow work for CLI clients?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/oauth-device-flow.md"]}
+{"id": "local-024", "question": "How are passwords hashed and verified?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/password-hashing.md"]}
+{"id": "local-025", "question": "How is input validation enforced on request bodies?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/input-validation.md"]}
+{"id": "local-026", "question": "How does the CSV export stream rows from a server-side cursor?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/csv-export-streaming.md"]}
+{"id": "local-027", "question": "What delivery guarantee do background jobs have and why must handlers be idempotent?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/background-jobs.md"]}
+{"id": "local-028", "question": "Are timestamps stored in UTC and where are local timezones applied?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/timezone-handling.md"]}
+{"id": "local-029", "question": "What happens when the Accept header asks for an unsupported media type?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/content-negotiation.md"]}
+{"id": "local-030", "question": "How does ETag caching use If-None-Match to return 304 for unchanged representations?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/etag-caching.md"]}
+{"id": "local-031", "question": "How does the database failover to the standby and what happens to pooled connections?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/connection-failover.md"]}
+{"id": "local-032", "question": "How does prompt injection defense treat retrieved documents?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/prompt-injection-defense.md"]}
+{"id": "local-033", "question": "What triggers reindexing when embedding drift crosses a threshold?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/embedding-drift.md"]}
+{"id": "local-034", "question": "How are documents chunked and why is there token overlap?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/chunking-strategy.md"]}
+{"id": "local-035", "question": "How are generated answers checked for groundedness?", "kind": "local", "expected_route": "local", "expected_sources": ["docs/hallucination-detection.md"]}
+{"id": "web-001", "question": "How does a Kubernetes PodDisruptionBudget limit voluntary evictions during a node drain?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/k8s/pod-disruption-budget"]}
+{"id": "web-002", "question": "How does Terraform state locking prevent concurrent applies?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/terraform/state-locking"]}
+{"id": "web-003", "question": "How does Kafka consumer group rebalancing reassign partitions?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/kafka/consumer-rebalancing"]}
+{"id": "web-004", "question": "Why does HTTP/3 use QUIC instead of TCP?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/http3/quic"]}
+{"id": "web-005", "question": "What does the OpenTelemetry Collector do with telemetry before exporting?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/otel/collector"]}
+{"id": "web-006", "question": "How do React Server Components stream serialized UI to the client?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/react/server-components"]}
+{"id": "web-007", "question": "How does Rust's borrow checker allow many shared references?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/rust/borrow-checker"]}
+{"id": "web-008", "question": "How does PostgreSQL autovacuum reclaim dead tuples?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/postgres/autovacuum"]}
+{"id": "web-009", "question": "How does DNS TTL affect caching and failover?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/dns/ttl"]}
+{"id": "web-010", "question": "What is WebAssembly and how does WASI let modules run outside the browser?", "kind": "web_fallback", "expected_route": "web_fallback", "expected_sources": ["https://example.com/wasm/overview"]}
+{"id": "unanswerable-001", "question": "What is the breeding season of the snow leopard?", "kind": "unanswerable", "expected_route": "refused"}
+{"id": "unanswerable-002", "question": "Who composed the opera The Magic Flute?", "kind": "unanswerable", "expected_route": "refused"}
+{"id": "unanswerable-003", "question": "What is the boiling point of mercury at standard pressure?", "kind": "unanswerable", "expected_route": "refused"}
+{"id": "unanswerable-004", "question": "How tall is the Eiffel Tower?", "kind": "unanswerable", "expected_route": "refused"}
+{"id": "unanswerable-005", "question": "What is the population of Ulaanbaatar?", "kind": "unanswerable", "expected_route": "refused"}
